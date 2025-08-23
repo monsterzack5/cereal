@@ -128,13 +128,21 @@ fn main() {
             continue;
         }
 
+        // Safe unwrap
         let event = res.unwrap();
         let action = handle_event(&event);
 
         match &action {
             Action::Ignore => continue,
             Action::Add(file) => {
-                let canonical = std::fs::canonicalize(file).unwrap();
+                let canonical = match std::fs::canonicalize(file) {
+                    Ok(path) => path,
+                    Err(_) => {
+                        println!("Failed to canonicalize path!");
+                        println!("File is: {}", file.to_string_lossy());
+                        continue;
+                    }
+                };
                 all_files.insert(file.into(), canonical.clone());
                 println!("{}", Action::Add(canonical));
             }
